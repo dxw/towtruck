@@ -70,6 +70,43 @@ describe("mapRepoFromStorageToUi", () => {
     expect.deepEqual(mapRepoFromStorageToUi(persistedData).repos, expected);
   });
 
+  it("keeps a repository with no stored issue activity and preserves its other data", () => {
+    const updatedAt = "2024-01-15T00:00:00Z";
+    const [repo] = mapRepoFromStorageToUi({
+      "dxw/repo1": {
+        main: { name: "repo1", updatedAt, openIssues: 3 },
+        dependencies: [],
+        pullRequests: { openPrCount: 2, mostRecentPrOpenedAt: updatedAt },
+      },
+    }, {}).repos;
+
+    expect.strictEqual(repo.name, "repo1");
+    expect.strictEqual(repo.openIssues, 3);
+    expect.strictEqual(repo.openPrCount, 2);
+    expect.strictEqual(repo.mostRecentPrOpenedAt, "Jan 2024");
+    expect.strictEqual(repo.mostRecentIssueOpenedAt, null);
+    expect.strictEqual(repo.mostRecentIssueOpenedAtISO8601, null);
+    expect.strictEqual(repo.oldestOpenIssueOpenedAt, null);
+    expect.strictEqual(repo.oldestOpenIssueOpenedAtISO8601, null);
+  });
+
+  it("keeps a repository with only the metadata saved by a repository webhook", () => {
+    const [repo] = mapRepoFromStorageToUi({
+      "dxw/new-repo": {
+        main: { name: "new-repo", updatedAt: "2024-01-15T00:00:00Z" },
+      },
+    }, {}).repos;
+
+    expect.strictEqual(repo.name, "new-repo");
+    expect.deepStrictEqual(repo.dependencies, []);
+    expect.strictEqual(repo.openPrCount, undefined);
+    expect.strictEqual(repo.mostRecentPrOpenedAt, null);
+    expect.strictEqual(repo.mostRecentPrOpenedAtISO8601, null);
+    expect.strictEqual(repo.oldestOpenPrOpenedAt, null);
+    expect.strictEqual(repo.oldestOpenPrOpenedAtISO8601, null);
+    expect.strictEqual(repo.mostRecentBotPrClosedAt, null);
+  });
+
   it("converts the language string to a Tailwind colour", () => {
     const persistedData = {
       repo1: {

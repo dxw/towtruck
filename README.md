@@ -72,6 +72,8 @@ Configure webhooks in the GitHub App's own settings, not its installation settin
 
 The **Repository** subscription lets Towtruck remove repositories when they are archived or deleted. Towtruck reads its repository list from its local database, rather than checking GitHub each time the page loads. After a successful archive webhook, refresh the page to see the updated list.
 
+A repository webhook can save basic metadata before Towtruck has fetched activity or dependencies. The repository still appears on the dashboard, but unavailable activity dates and PR counts are left blank.
+
 To troubleshoot updates, check **Advanced → Recent Deliveries** in the app settings for the event and its response. Towtruck logs repository events as `<repository name> updated: <action>`.
 
 Enabling webhooks does not replay events missed while they were inactive. To refresh existing stale entries, follow [Refreshing repository data](#refreshing-repository-data).

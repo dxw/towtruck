@@ -144,13 +144,13 @@ export const mapRepoFromStorageToUi = (persistedData, persistedLifetimes, dateSt
     .filter(([, repo]) => repo.main && repo.main.name !== ".github")
     .map(([, repo]) => {
     const newDate = formatDate(repo.main.updatedAt, dateStyle);
-    const dependencies = repo.dependencies.map((dependency) => mapDependencyFromStorageToUi(dependency, persistedLifetimes));
+    const dependencies = (repo.dependencies ?? []).map((dependency) => mapDependencyFromStorageToUi(dependency, persistedLifetimes));
 
-    const mostRecentPrOpenedAt = repo.pullRequests.mostRecentPrOpenedAt && formatDate(repo.pullRequests.mostRecentPrOpenedAt, dateStyle);
-    const oldestOpenPrOpenedAt = repo.pullRequests.oldestOpenPrOpenedAt && formatDate(repo.pullRequests.oldestOpenPrOpenedAt, dateStyle);
-    const mostRecentBotPrClosedAt = repo.pullRequests.mostRecentBotPrClosedAt && formatDate(repo.pullRequests.mostRecentBotPrClosedAt, dateStyle);
-    const mostRecentIssueOpenedAt = repo.issues.mostRecentIssueOpenedAt && formatDate(repo.issues.mostRecentIssueOpenedAt, dateStyle);
-    const oldestOpenIssueOpenedAt = repo.issues.oldestOpenIssueOpenedAt && formatDate(repo.issues.oldestOpenIssueOpenedAt, dateStyle);
+    const mostRecentPrOpenedAtISO8601 = repo.pullRequests?.mostRecentPrOpenedAt ?? null;
+    const oldestOpenPrOpenedAtISO8601 = repo.pullRequests?.oldestOpenPrOpenedAt ?? null;
+    const mostRecentBotPrClosedAtISO8601 = repo.pullRequests?.mostRecentBotPrClosedAt ?? null;
+    const mostRecentIssueOpenedAtISO8601 = repo.issues?.mostRecentIssueOpenedAt ?? null;
+    const oldestOpenIssueOpenedAtISO8601 = repo.issues?.oldestOpenIssueOpenedAt ?? null;
     // Repos stored before commit tracking was added have no commit data until they are next refreshed
     const mostRecentNonBotCommitAtISO8601 = repo.commits?.mostRecentNonBotCommitAt ?? null;
     const mostRecentNonBotCommitAt = mostRecentNonBotCommitAtISO8601 && formatDate(mostRecentNonBotCommitAtISO8601, dateStyle);
@@ -165,15 +165,15 @@ export const mapRepoFromStorageToUi = (persistedData, persistedLifetimes, dateSt
       updatedAt: newDate,
       updatedAtISO8601: repo.main.updatedAt,
       dependencies,
-      mostRecentPrOpenedAt,
-      mostRecentPrOpenedAtISO8601: repo.pullRequests.mostRecentPrOpenedAt,
-      oldestOpenPrOpenedAt,
-      oldestOpenPrOpenedAtISO8601: repo.pullRequests.oldestOpenPrOpenedAt,
-      mostRecentBotPrClosedAt,
-      mostRecentIssueOpenedAt,
-      mostRecentIssueOpenedAtISO8601: repo.issues.mostRecentIssueOpenedAt,
-      oldestOpenIssueOpenedAt,
-      oldestOpenIssueOpenedAtISO8601: repo.issues.oldestOpenIssueOpenedAt,
+      mostRecentPrOpenedAt: mostRecentPrOpenedAtISO8601 && formatDate(mostRecentPrOpenedAtISO8601, dateStyle),
+      mostRecentPrOpenedAtISO8601,
+      oldestOpenPrOpenedAt: oldestOpenPrOpenedAtISO8601 && formatDate(oldestOpenPrOpenedAtISO8601, dateStyle),
+      oldestOpenPrOpenedAtISO8601,
+      mostRecentBotPrClosedAt: mostRecentBotPrClosedAtISO8601 && formatDate(mostRecentBotPrClosedAtISO8601, dateStyle),
+      mostRecentIssueOpenedAt: mostRecentIssueOpenedAtISO8601 && formatDate(mostRecentIssueOpenedAtISO8601, dateStyle),
+      mostRecentIssueOpenedAtISO8601,
+      oldestOpenIssueOpenedAt: oldestOpenIssueOpenedAtISO8601 && formatDate(oldestOpenIssueOpenedAtISO8601, dateStyle),
+      oldestOpenIssueOpenedAtISO8601,
       mostRecentNonBotCommitAt,
       mostRecentNonBotCommitAtISO8601,
       topCommitter: repo.commits?.topCommitter ?? null,
