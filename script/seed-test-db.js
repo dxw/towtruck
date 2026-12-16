@@ -45,6 +45,11 @@ const repos = [
     },
     dependabotAlerts: {
       totalOpenAlerts: 3,
+      openAlertDetails: [
+        { number: 1, packageName: 'runtime-package', severity: 'critical', scope: 'runtime', createdAt: sixteenDaysAgo },
+        { number: 2, packageName: 'dev-package', severity: 'high', scope: 'development', createdAt: tenDaysAgo },
+        { number: 3, packageName: 'another-package', severity: 'low', scope: 'runtime', createdAt: twoDaysAgo },
+      ],
       lowSeverityAlerts: 1,
       mediumSeverityAlerts: 0,
       highSeverityAlerts: 1,

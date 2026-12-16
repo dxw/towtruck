@@ -51,7 +51,7 @@ export class TowtruckDatabase {
     this.#saveStatement = this.#db.prepare("INSERT INTO towtruck_data (scope, name, key, value) VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET value = excluded.value;");
     this.#getStatement = this.#db.prepare("SELECT value FROM towtruck_data WHERE scope = ? AND name = ? AND key = ?;");
     this.#getAllForNameStatement = this.#db.prepare("SELECT key, value FROM towtruck_data WHERE scope = ? AND name = ?;");
-    this.#getAllForNameLikeStatement = this.#db.prepare("SELECT name, key, value FROM towtruck_data WHERE scope = ? AND name LIKE ?;")
+    this.#getAllForNameLikeStatement = this.#db.prepare("SELECT name, key, value FROM towtruck_data WHERE scope = ? AND name LIKE ? ESCAPE '\\';")
     this.#getAllForScopeStatement = this.#db.prepare("SELECT name, key, value FROM towtruck_data WHERE scope = ?;");
     this.#deleteAllForScopeStatement = this.#db.prepare("DELETE FROM towtruck_data WHERE scope = ?;");
     this.#deleteAllForNameStatement = this.#db.prepare("DELETE FROM towtruck_data WHERE scope = ? AND name = ?;");
@@ -133,7 +133,8 @@ export class TowtruckDatabase {
   }
 
   getAllRepositoriesForOrg(org) {
-    return this.#getAllForNameLike("repository", `${org}/%`);
+    const literalOrg = org.replace(/[\\%_]/g, "\\$&");
+    return this.#getAllForNameLike("repository", `${literalOrg}/%`);
   }
 
   deleteRepository(name) {

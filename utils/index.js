@@ -2,6 +2,38 @@ import { differenceInYears, formatDistance, startOfToday } from "date-fns";
 import { getDependencyEndOfLifeDate, getDependencyState } from "./endOfLifeDateApi/index.js";
 import { DEFAULT_DATE_STYLE, formatDate } from "./dateFormatting.js";
 
+export const mapVulnerabilitiesFromStorageToUi = (repositories, now = Date.now()) => {
+  const alerts = [];
+  let hasSummaryOnlyAlerts = false;
+
+  for (const [repository, repo] of Object.entries(repositories)) {
+    const savedAlerts = repo.dependabotAlerts;
+    if (!savedAlerts?.openAlertDetails) {
+      hasSummaryOnlyAlerts ||= savedAlerts?.totalOpenAlerts > 0;
+      continue;
+    }
+
+    const repoPath = repository.split("/").map(encodeURIComponent).join("/");
+    for (const alert of savedAlerts.openAlertDetails) {
+      const createdAt = alert.createdAt ? Date.parse(alert.createdAt) : NaN;
+      const daysOpen = Number.isFinite(createdAt)
+        ? Math.max(0, Math.floor((now - createdAt) / (24 * 60 * 60 * 1000)))
+        : null;
+      alerts.push({
+        ...alert,
+        repository,
+        daysOpen,
+        url: Number.isInteger(alert.number)
+          ? `https://github.com/${repoPath}/security/dependabot/${alert.number}`
+          : null,
+      });
+    }
+  }
+
+  alerts.sort((first, second) => (second.daysOpen ?? -1) - (first.daysOpen ?? -1));
+  return { alerts, hasSummaryOnlyAlerts };
+};
+
 /**
  * @typedef {Object} PersistedData
  * @property {StoredRepo[]} repos - An array of repos.

@@ -138,9 +138,8 @@ export const mapRepoToGridRow = (repo) => {
 };
 
 /**
- * Serialises repos as grid rows for embedding in an inline `<script>` element.
- * `<` is escaped so repo data can't close the script element early.
- * @param {Object[]} repos
- * @returns {string}
+ * Escapes `<` so grid data can't close the inline script element early.
  */
-export const serialiseGridRows = (repos) => JSON.stringify(repos.map(mapRepoToGridRow)).replace(/</g, "\\u003c");
+export const serialiseGridRowsForScript = (rows) => JSON.stringify(rows).replace(/</g, "\\u003c");
+
+export const serialiseGridRows = (repos) => serialiseGridRowsForScript(repos.map(mapRepoToGridRow));

@@ -1,6 +1,44 @@
 import { describe, it } from "node:test";
 import expect from "node:assert";
-import { handleDependabotAlertsApiResponse } from "./fetchDependabotAlerts.js";
+import { getDependabotAlertsForRepo, handleDependabotAlertsApiResponse } from "./fetchDependabotAlerts.js";
+
+describe("getDependabotAlertsForRepo", () => {
+  it("keeps details for every open alert across pages", async (t) => {
+    const nextUrl = "https://api.github.com/repos/dxw/example/dependabot/alerts?after=cursor";
+    const runtimeAlert = {
+      state: "open",
+      number: 5,
+      created_at: "2026-07-01T12:00:00Z",
+      dependency: { scope: null, package: { name: "runtime-package" } },
+      security_vulnerability: { severity: "critical" },
+    };
+    const devAlert = {
+      ...runtimeAlert,
+      number: 6,
+      created_at: null,
+      dependency: { scope: "development", package: { name: "dev-package" } },
+      security_vulnerability: { severity: "low" },
+    };
+    const request = t.mock.fn(async (url) => url === nextUrl
+      ? { data: [devAlert, { ...devAlert, state: "fixed" }] }
+      : { data: [runtimeAlert], headers: { link: `<${nextUrl}>; rel="next"` } });
+
+    const actual = await getDependabotAlertsForRepo({
+      octokit: { request },
+      repository: { name: "example", owner: { login: "dxw" } },
+    });
+
+    expect.deepStrictEqual(request.mock.calls.map(({ arguments: args }) => args), [
+      ["/repos/{owner}/{repo}/dependabot/alerts", { owner: "dxw", repo: "example", state: "open", per_page: 100 }],
+      [nextUrl],
+    ]);
+    expect.strictEqual(actual.totalOpenAlerts, 2);
+    expect.deepStrictEqual(actual.openAlertDetails, [
+      { number: 5, packageName: "runtime-package", severity: "critical", scope: "runtime", createdAt: runtimeAlert.created_at },
+      { number: 6, packageName: "dev-package", severity: "low", scope: "development", createdAt: null },
+    ]);
+  });
+});
 
 describe("handleDependabotAlertsApiResponse", () => {
   describe("totalOpenAlerts", () => {

@@ -1,0 +1,66 @@
+{% extends "./layout.njk" %}
+{% from "./macros.njk" import agGridScript, agGridTheme %}
+
+{% block navStart %}
+        <a href="{{ dashboardUrl }}" class="text-slate-300 hover:text-white transition-colors" aria-label="Back to repository dashboard">
+          <i class="bx bx-arrow-back text-xl"></i>
+        </a>
+{% endblock %}
+
+{% block content %}
+    <main class="container mx-auto mt-3 bg-slate-100 dark:bg-slate-900 rounded-lg border-b-4 border-slate-300 dark:border-slate-950">
+      <h2 class="bg-slate-50 dark:bg-slate-800 rounded-t-lg border-b-2 border-slate-200 dark:border-slate-900 text-base font-bold px-4 py-2">
+        {{ org }} open vulnerabilities
+      </h2>
+      {% if hasSummaryOnlyAlerts %}
+        <p class="px-4 py-3">Some open vulnerabilities are not listed because only summary counts are stored. Refresh repository data to load their details.</p>
+      {% endif %}
+      <div class="p-4">
+        <div id="vulnerability-grid" class="w-full" style="height: 75vh" data-testid="vulnerability-grid"
+          data-empty-message="{% if hasSummaryOnlyAlerts %}No individual alerts available.{% else %}No open vulnerabilities in the available alert data.{% endif %}"></div>
+        <script type="application/json" id="vulnerability-grid-data">{{ gridRows | safe }}</script>
+      </div>
+    </main>
+{% endblock %}
+
+{% block scripts %}
+    {{ agGridScript() }}
+    <script>
+      (() => {
+        const gridElement = document.getElementById('vulnerability-grid');
+        const rowData = JSON.parse(document.getElementById('vulnerability-grid-data').textContent);
+        const capitalize = ({ value }) => value ? value[0].toUpperCase() + value.slice(1) : '';
+        const alertLabel = ({ data }) => {
+          const label = data.packageName || 'Dependabot alert';
+          return data.url ? `${label} #${data.number}` : label;
+        };
+        const alertLink = ({ value, data }) => {
+          const element = document.createElement(data.url ? 'a' : 'span');
+          element.textContent = value;
+          if (data.url) {
+            element.href = data.url;
+            element.className = 'underline';
+          }
+          return element;
+        };
+
+        agGrid.createGrid(gridElement, {
+          theme: {{ agGridTheme() }},
+          rowData,
+          columnDefs: [
+            { field: 'repository', headerName: 'Repository', minWidth: 180 },
+            { colId: 'vulnerability', headerName: 'Vulnerability', minWidth: 180, cellDataType: 'text', valueGetter: alertLabel, cellRenderer: alertLink },
+            { field: 'severity', headerName: 'Severity', minWidth: 120, valueFormatter: capitalize },
+            { field: 'scope', headerName: 'Scope', minWidth: 140, valueFormatter: capitalize },
+            { field: 'daysOpen', headerName: 'Days open', minWidth: 120, cellDataType: 'number', type: 'numericColumn',
+              valueFormatter: ({ value }) => value ?? 'Unknown' },
+          ],
+          defaultColDef: { flex: 1, sortable: true, filter: true, resizable: true },
+          pagination: true,
+          paginationPageSize: 50,
+          paginationPageSizeSelector: [25, 50, 100],
+          overlayNoRowsTemplate: `<span class="italic text-slate-400">${gridElement.dataset.emptyMessage}</span>`,
+        });
+      })();
+    </script>
+{% endblock %}

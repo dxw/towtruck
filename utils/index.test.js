@@ -1,7 +1,38 @@
 import { describe, it } from "node:test";
 import expect from "node:assert";
-import { mapRepoFromStorageToUi, mapRepoFromApiForStorage, hashToTailwindColor } from "./index.js";
+import { mapRepoFromStorageToUi, mapRepoFromApiForStorage, hashToTailwindColor, mapVulnerabilitiesFromStorageToUi } from "./index.js";
 import { formatDate } from "./dateFormatting.js";
+
+describe("mapVulnerabilitiesFromStorageToUi", () => {
+  it("calculates whole days open across repositories and puts unknown ages last", () => {
+    const { alerts, hasSummaryOnlyAlerts } = mapVulnerabilitiesFromStorageToUi({
+      "dxw/first": { dependabotAlerts: { openAlertDetails: [
+        { number: 1, createdAt: null },
+        { number: 2, createdAt: "2026-07-02T00:01:00Z" },
+      ] } },
+      "dxw/second": { dependabotAlerts: { openAlertDetails: [
+        { number: 5, createdAt: "2026-06-29T00:00:00Z" },
+      ] } },
+    }, Date.parse("2026-07-03T00:00:00Z"));
+
+    expect.deepStrictEqual(alerts.map(({ repository, number, daysOpen }) => [repository, number, daysOpen]), [
+      ["dxw/second", 5, 4],
+      ["dxw/first", 2, 0],
+      ["dxw/first", 1, null],
+    ]);
+    expect.strictEqual(hasSummaryOnlyAlerts, false);
+  });
+
+  it("reports legacy summary counts without inventing alert details", () => {
+    const actual = mapVulnerabilitiesFromStorageToUi({
+      "dxw/legacy": { dependabotAlerts: { totalOpenAlerts: 2 } },
+      "dxw/empty": { dependabotAlerts: { totalOpenAlerts: 0 } },
+      "dxw/new": {},
+    });
+
+    expect.deepStrictEqual(actual, { alerts: [], hasSummaryOnlyAlerts: true });
+  });
+});
 
 describe("mapRepoFromStorageToUi", () => {
   it("converts ISO8601 timestamps to human-readable forms", () => {

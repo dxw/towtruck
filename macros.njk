@@ -59,3 +59,23 @@
   </div>
 </div>
 {% endmacro %}
+
+{% macro agGridScript() %}
+    <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@36.2.0/dist/ag-grid-community.min.js"
+      integrity="sha384-icvtRKM0YJJgeDhXnWY8UlF1PVBFd4K8Pj61la+vG+EU+awBeoP0xGPZhCD2SQOV"
+      crossorigin="anonymous"></script>
+{% endmacro %}
+
+{% macro agGridTheme() -%}
+agGrid.themeQuartz
+  .withParams({ fontFamily: 'inherit', fontSize: 13, headerFontWeight: 600, wrapperBorderRadius: 8 })
+  .withParams({ accentColor: '#475569', browserColorScheme: 'light' }, 'light')
+  .withParams({
+    backgroundColor: '#1e293b',
+    foregroundColor: '#e2e8f0',
+    headerBackgroundColor: '#0f172a',
+    borderColor: '#334155',
+    accentColor: '#94a3b8',
+    browserColorScheme: 'dark',
+  }, 'dark')
+{%- endmacro %}

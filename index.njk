@@ -1,4 +1,5 @@
 {% extends "./layout.njk" %}
+{% from "./macros.njk" import agGridScript, agGridTheme %}
 
 {% block navStart %}
         <a href="/" class="text-slate-300 hover:text-white transition-colors" aria-label="Back to home">
@@ -20,11 +21,12 @@
 
     <div class="container mx-auto flex flex-col mt-3 space-y-3">
       <div class="bg-slate-100 dark:bg-slate-900 rounded-lg border-b-4 border-slate-300 dark:border-slate-950 space-y-2">
-        <h2 class="bg-slate-50 dark:bg-slate-800 rounded-t-lg border-b-2 border-slate-200 dark:border-slate-900 text-base font-bold px-4 py-2 flex items-center gap-3">
+        <h2 class="bg-slate-50 dark:bg-slate-800 rounded-t-lg border-b-2 border-slate-200 dark:border-slate-900 text-base font-bold px-4 py-2 flex flex-wrap items-center gap-3">
           <span>{{ org }}</span>
           <span class="text-xs font-medium text-slate-500 dark:text-slate-400">{{ totalRepos }} repos tracked</span>
           <span class="text-xs font-medium text-red-600 dark:text-red-400">Critical: {{ totalCriticalVulnerabilities }}</span>
           <span class="text-xs font-medium text-yellow-600 dark:text-yellow-400">Total: {{ totalVulnerabilities }}</span>
+          <a href="{{ vulnerabilitiesUrl }}" class="text-sm font-medium underline">View vulnerabilities</a>
         </h2>
 
         <!-- Controls box: filters, save, saved configurations -->
@@ -111,9 +113,7 @@
 {% endblock %}
 
 {% block scripts %}
-    <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@36.2.0/dist/ag-grid-community.min.js"
-      integrity="sha384-icvtRKM0YJJgeDhXnWY8UlF1PVBFd4K8Pj61la+vG+EU+awBeoP0xGPZhCD2SQOV"
-      crossorigin="anonymous"></script>
+    {{ agGridScript() }}
     <script>
       (() => {
         const DASH = '\u2014';
@@ -481,20 +481,8 @@
           numberColumn('openIssues', 'Open issues'),
         ];
 
-        const theme = agGrid.themeQuartz
-          .withParams({ fontFamily: 'inherit', fontSize: 13, headerFontWeight: 600, wrapperBorderRadius: 8 })
-          .withParams({ accentColor: '#475569', browserColorScheme: 'light' }, 'light')
-          .withParams({
-            backgroundColor: '#1e293b',
-            foregroundColor: '#e2e8f0',
-            headerBackgroundColor: '#0f172a',
-            borderColor: '#334155',
-            accentColor: '#94a3b8',
-            browserColorScheme: 'dark',
-          }, 'dark');
-
         grid = agGrid.createGrid(gridElement, {
-          theme,
+          theme: {{ agGridTheme() }},
           rowData,
           columnDefs,
           initialState: { filter: { filterModel: filterModelFromUrl() } },

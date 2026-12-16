@@ -275,6 +275,9 @@ describe("fetchForRepo", () => {
       mediumSeverityAlerts: 1,
       lowSeverityAlerts: 1,
       totalOpenAlerts: 4,
+      openAlertDetails: ["critical", "high", "medium", "low"].map((severity) => ({
+        number: null, packageName: null, severity, scope: "runtime", createdAt: null,
+      })),
       oldestOpenAlertCreatedAt: null,
       otherOpenAlerts: [],
       otherOpenAlertsCreatedAt: [],

@@ -2,10 +2,10 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import session from "express-session";
 import nunjucks from "nunjucks";
-import { mapRepoFromStorageToUi, getOrgs } from "./utils/index.js";
+import { mapRepoFromStorageToUi, mapVulnerabilitiesFromStorageToUi, getOrgs } from "./utils/index.js";
 import { DEFAULT_DATE_STYLE, normalizeDateStyle } from "./utils/dateFormatting.js";
 import { sortByType } from "./utils/sorting.js";
-import { serialiseGridRows } from "./utils/repoGrid.js";
+import { serialiseGridRows, serialiseGridRowsForScript } from "./utils/repoGrid.js";
 import { TowtruckDatabase } from "./db/index.js";
 import { handleWebhooks } from "./webhooks/index.js";
 import { buildOidcConfig, registerAuthRoutes, registerDevAuthRoutes, requireAuth } from "./auth/index.js";
@@ -111,6 +111,7 @@ httpServer.get("/:org", requireAuth, (request, response) => {
     dateFormat,
     ...reposForUi,
     org,
+    vulnerabilitiesUrl: `${orgUrl(org)}/vulnerabilities`,
     totalRepos: reposForUi.totalRepos,
     savedConfigurations,
   });
@@ -118,7 +119,18 @@ httpServer.get("/:org", requireAuth, (request, response) => {
   return response.end(template);
 });
 
+httpServer.get("/:org/vulnerabilities", requireAuth, (request, response) => {
+  const { org } = request.params;
+  const db = new TowtruckDatabase();
+  const { alerts, hasSummaryOnlyAlerts } = mapVulnerabilitiesFromStorageToUi(db.getAllRepositoriesForOrg(org));
 
+  return response.end(nunjucks.render("vulnerabilities.njk", {
+    org,
+    dashboardUrl: orgUrl(org),
+    gridRows: serialiseGridRowsForScript(alerts),
+    hasSummaryOnlyAlerts,
+  }));
+});
 
 httpServer.post("/:org/saved-configurations", requireAuth, (request, response) => {
   const { org } = request.params;

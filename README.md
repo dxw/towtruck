@@ -5,6 +5,8 @@ It aims to make it easier to keep on top of which repos need updates applying.
 
 Please review the [High Level Design document](/doc/high-level-design.md) if this is your first time in the project
 
+From an organisation's dashboard, select **View vulnerabilities** to see its open Dependabot alerts in a sortable, filterable grid. Alerts are listed oldest first by default, with their severity, dependency scope, and days open. As in the dashboard, alerts with an unknown scope are counted as runtime. Older data may contain only counts; follow [Refreshing repository data](#refreshing-repository-data) to load individual alerts.
+
 ## Prerequisites
 
 You must have [nvm](https://github.com/nvm-sh/nvm), [nodenv](https://github.com/nodenv/nodenv), or [asdf](https://github.com/asdf-vm/asdf) installed. All are available via Homebrew.

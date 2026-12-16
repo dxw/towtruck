@@ -2,19 +2,26 @@
  * Requests Dependabot alerts for a given repository
  * @param {any} {octokit
  * @param {any} repository}
- * @returns {Promise<number>}
  */
 export const getDependabotAlertsForRepo = async ({ octokit, repository }) => {
-  return octokit
-    .request("/repos/{owner}/{repo}/dependabot/alerts", {
+  try {
+    let response = await octokit.request("/repos/{owner}/{repo}/dependabot/alerts", {
       owner: repository.owner.login,
       repo: repository.name,
-    })
-    .then(handleDependabotAlertsApiResponse)
-    .catch((error) => {
-      console.warn(`[${repository.name}] Dependabot alerts: ${error.message}`);
-      return {};
+      state: "open",
+      per_page: 100,
     });
+    const data = [...response.data];
+    let nextUrl;
+    while ((nextUrl = response.headers?.link?.match(/<([^>]+)>;\s*rel="next"/)?.[1])) {
+      response = await octokit.request(nextUrl);
+      data.push(...response.data);
+    }
+    return handleDependabotAlertsApiResponse({ data });
+  } catch (error) {
+    console.warn(`[${repository.name}] Dependabot alerts: ${error.message}`);
+    return {};
+  }
 };
 
 /**
@@ -79,6 +86,13 @@ export const handleDependabotAlertsApiResponse = ({ data }) => {
 
   return {
     totalOpenAlerts,
+    openAlertDetails: openAlerts.map((alert) => ({
+      number: alert.number ?? null,
+      packageName: alert.dependency?.package?.name ?? null,
+      severity: alert.security_vulnerability.severity,
+      scope: isRuntimeAlert(alert) ? "runtime" : "development",
+      createdAt: alert.created_at ?? null,
+    })),
     lowSeverityAlerts,
     mediumSeverityAlerts,
     highSeverityAlerts,
