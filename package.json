@@ -38,6 +38,6 @@
     "chokidar": "3.6.0",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
-    "globals": "17.15.0"
+    "globals": "17.15.1"
   }
 }
